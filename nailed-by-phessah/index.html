@@ -575,8 +575,8 @@ body.popup-open{overflow:hidden}
             <input id="cfPhone" name="phone" type="tel" autocomplete="tel" placeholder="e.g. 0803 000 0000" required>
           </div>
           <div class="field">
-            <label for="cfEmail">Email address <span style="color:var(--muted);font-weight:500">(optional)</span></label>
-            <input id="cfEmail" name="email" type="email" autocomplete="email" placeholder="e.g. you@example.com">
+            <label for="cfEmail">Email address</label>
+            <input id="cfEmail" name="email" type="email" autocomplete="email" placeholder="e.g. you@example.com" required>
           </div>
           <div class="field">
             <label for="cfService">Service needed</label>
@@ -590,8 +590,8 @@ body.popup-open{overflow:hidden}
             </select>
           </div>
           <div class="field">
-            <label for="cfDate">Preferred date <span style="color:var(--muted);font-weight:500">(optional)</span></label>
-            <input id="cfDate" name="date" type="date">
+            <label for="cfDate">Preferred date</label>
+            <input id="cfDate" name="date" type="date" required>
           </div>
           <div class="field full">
             <label for="cfMessage">Message <span style="color:var(--muted);font-weight:500">(optional)</span></label>
@@ -669,8 +669,8 @@ body.popup-open{overflow:hidden}
           <input id="pfPhone" name="phone" type="tel" autocomplete="tel" placeholder="e.g. 0803 000 0000" required>
         </div>
         <div class="field">
-          <label for="pfEmail">Email address <span style="color:var(--muted);font-weight:500">(optional)</span></label>
-          <input id="pfEmail" name="email" type="email" autocomplete="email" placeholder="e.g. you@example.com">
+          <label for="pfEmail">Email address</label>
+          <input id="pfEmail" name="email" type="email" autocomplete="email" placeholder="e.g. you@example.com" required>
         </div>
         <div class="field">
           <label for="pfService">Service needed</label>
@@ -684,8 +684,8 @@ body.popup-open{overflow:hidden}
           </select>
         </div>
         <div class="field">
-          <label for="pfDate">Preferred date <span style="color:var(--muted);font-weight:500">(optional)</span></label>
-          <input id="pfDate" name="date" type="date">
+          <label for="pfDate">Preferred date</label>
+          <input id="pfDate" name="date" type="date" required>
         </div>
         <div class="field full">
           <label for="pfMessage">Message <span style="color:var(--muted);font-weight:500">(optional)</span></label>
@@ -893,11 +893,38 @@ function attachContactForm(form){
   if(dateField){ dateField.min = new Date().toISOString().split("T")[0]; }
   form.addEventListener("submit", function(e){
     e.preventDefault();
+    var emailField = form.querySelector('[name="email"]');
+    var email = emailField ? emailField.value.trim() : "";
+    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      if(emailField){
+        emailField.setCustomValidity("Please enter a valid email address.");
+        emailField.reportValidity();
+        emailField.focus();
+        emailField.addEventListener("input", function clearEmailError(){
+          emailField.setCustomValidity("");
+          emailField.removeEventListener("input", clearEmailError);
+        });
+      }
+      return;
+    }
+    emailField.setCustomValidity("");
+    var dateValue = dateField ? dateField.value : "";
+    if(!dateValue){
+      if(dateField){
+        dateField.setCustomValidity("Please choose your preferred date.");
+        dateField.reportValidity();
+        dateField.focus();
+        dateField.addEventListener("input", function clearDateError(){
+          dateField.setCustomValidity("");
+          dateField.removeEventListener("input", clearDateError);
+        });
+      }
+      return;
+    }
+    dateField.setCustomValidity("");
     contactSubmitted = true;
     var name = form.querySelector('[name="name"]').value.trim();
     var phone = form.querySelector('[name="phone"]').value.trim();
-    var emailField = form.querySelector('[name="email"]');
-    var email = emailField ? emailField.value.trim() : "";
     var service = form.querySelector('[name="service"]').value;
     var date = dateField ? dateField.value : "";
     var message = form.querySelector('[name="message"]').value.trim();
@@ -908,11 +935,9 @@ function attachContactForm(form){
       "Phone / WhatsApp: " + phone,
       "Service needed: " + service
     ];
-    if(email){ lines.splice(4, 0, "Email: " + email); }
-    if(date){
-      var pretty = new Date(date + "T00:00:00").toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
-      lines.push("Preferred date: " + pretty);
-    }
+    lines.splice(4, 0, "Email: " + email);
+    var pretty = new Date(date + "T00:00:00").toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+    lines.push("Preferred date: " + pretty);
     if(message){ lines.push("Message: " + message); }
     lines.push("", "Please confirm the price and available appointment time. Thank you.");
     window.open(waLink(lines.join("\n")), "_blank", "noopener");

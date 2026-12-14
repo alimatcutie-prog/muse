@@ -254,6 +254,20 @@ footer a:hover{color:var(--orange2)}
 .foot-base{border-top:1px solid rgba(255,255,255,.14);padding:20px 0 calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:space-between;font-size:.88rem;color:#a79fd1}
 .wa-float{position:fixed;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:60;background:#1faa55;color:#fff;font-weight:600;padding:15px 22px;border-radius:999px;box-shadow:0 16px 34px rgba(20,120,60,.4);display:inline-flex;gap:9px;align-items:center;min-height:54px}
 .wa-float:hover{background:#178a44}
+.popup-overlay{position:fixed;inset:0;z-index:100;background:rgba(42,23,69,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px}
+.popup-overlay.open{display:flex}
+.popup-card{position:relative;background:#fff;border-radius:28px;width:min(580px,100%);max-height:min(92dvh,860px);overflow-y:auto;box-shadow:0 30px 80px rgba(29,27,75,.4);animation:popIn .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes popIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+.popup-head{background:var(--plum);color:#e9e2f7;padding:24px 28px 20px;border-radius:28px 28px 0 0}
+.popup-head h2{color:#fff;font-size:clamp(1.6rem,4vw,2.1rem);margin:8px 0 6px}
+.popup-head h2 em{color:var(--orange2);font-style:italic}
+.popup-head p{color:#c9bce4;font-size:.96rem;max-width:26rem}
+.popup-close{position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font-size:1.35rem;line-height:1;display:grid;place-items:center}
+.popup-close:hover{background:var(--orange);border-color:var(--orange)}
+.popup-form{padding:22px 28px 26px}
+.popup-form .field textarea{min-height:76px}
+.popup-form .btn{margin-top:14px}
+body.popup-open{overflow:hidden}
 @media (max-width:980px){
   .hero-grid,.about-grid,.svc-layout,.builder,.faq-grid,.contact-card{grid-template-columns:1fr}
   .hero-media{min-height:480px;max-width:520px;margin-inline:auto;width:100%}
@@ -296,6 +310,12 @@ footer a:hover{color:var(--orange2)}
   .builder-card,.preview-card{padding:21px}
   .contact-info,.contact-form{padding:26px 21px}
   .form-grid{grid-template-columns:1fr}
+  .popup-overlay{align-items:flex-end;padding:10px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .popup-card{border-radius:24px;max-height:94dvh}
+  .popup-head{padding:20px 22px 16px;border-radius:24px 24px 0 0}
+  .popup-form{padding:18px 20px 22px}
+  .popup-form .form-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .popup-form .field label{font-size:.86rem}
   .contact-sec{padding-bottom:54px}
   .services,.builder-sec{margin:0 8px;border-radius:32px}
   footer{margin:0 8px;border-radius:32px 32px 0 0}
@@ -555,6 +575,10 @@ footer a:hover{color:var(--orange2)}
             <input id="cfPhone" name="phone" type="tel" autocomplete="tel" placeholder="e.g. 0803 000 0000" required>
           </div>
           <div class="field">
+            <label for="cfEmail">Email address <span style="color:var(--muted);font-weight:500">(optional)</span></label>
+            <input id="cfEmail" name="email" type="email" autocomplete="email" placeholder="e.g. you@example.com">
+          </div>
+          <div class="field">
             <label for="cfService">Service needed</label>
             <select id="cfService" name="service" required>
               <option value="">Choose a service</option>
@@ -566,11 +590,11 @@ footer a:hover{color:var(--orange2)}
             </select>
           </div>
           <div class="field">
-            <label for="cfDate">Preferred date</label>
+            <label for="cfDate">Preferred date <span style="color:var(--muted);font-weight:500">(optional)</span></label>
             <input id="cfDate" name="date" type="date">
           </div>
           <div class="field full">
-            <label for="cfMessage">Message</label>
+            <label for="cfMessage">Message <span style="color:var(--muted);font-weight:500">(optional)</span></label>
             <textarea id="cfMessage" name="message" placeholder="Tell us the style you want, or ask any question"></textarea>
           </div>
         </div>
@@ -625,6 +649,54 @@ footer a:hover{color:var(--orange2)}
     </div>
   </div>
 </footer>
+
+<div class="popup-overlay" id="contactPopup" hidden>
+  <div class="popup-card" role="dialog" aria-labelledby="popupTitle" aria-describedby="popupDesc">
+    <button class="popup-close" id="popupClose" type="button" aria-label="Close contact form">×</button>
+    <div class="popup-head">
+      <span class="eyebrow">Book your appointment</span>
+      <h2 id="popupTitle">Ready to get <em>nailed?</em></h2>
+      <p id="popupDesc">Fill this quick form and your booking will open in WhatsApp, ready to send to the studio.</p>
+    </div>
+    <form class="contact-form popup-form" id="popupForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="pfName">Your name</label>
+          <input id="pfName" name="name" type="text" autocomplete="name" placeholder="Enter your name" required>
+        </div>
+        <div class="field">
+          <label for="pfPhone">WhatsApp number</label>
+          <input id="pfPhone" name="phone" type="tel" autocomplete="tel" placeholder="e.g. 0803 000 0000" required>
+        </div>
+        <div class="field">
+          <label for="pfEmail">Email address <span style="color:var(--muted);font-weight:500">(optional)</span></label>
+          <input id="pfEmail" name="email" type="email" autocomplete="email" placeholder="e.g. you@example.com">
+        </div>
+        <div class="field">
+          <label for="pfService">Service needed</label>
+          <select id="pfService" name="service" required>
+            <option value="">Choose a service</option>
+            <option>Nails</option>
+            <option>Braids</option>
+            <option>Beauty</option>
+            <option>Manicure</option>
+            <option>Pedicure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pfDate">Preferred date <span style="color:var(--muted);font-weight:500">(optional)</span></label>
+          <input id="pfDate" name="date" type="date">
+        </div>
+        <div class="field full">
+          <label for="pfMessage">Message <span style="color:var(--muted);font-weight:500">(optional)</span></label>
+          <textarea id="pfMessage" name="message" placeholder="Tell us the style you want, or ask any question"></textarea>
+        </div>
+      </div>
+      <button class="btn btn-orange" type="submit">Send on WhatsApp</button>
+      <p class="form-note">Price and appointment time are confirmed on WhatsApp.</p>
+    </form>
+  </div>
+</div>
 
 <a class="wa-float" href="https://wa.me/2347088207691?text=Hello%20Nailed%20by%20Phessah%2C%20I%20would%20like%20to%20book%20an%20appointment." target="_blank" rel="noopener" aria-label="Book on WhatsApp">✆ Book on WhatsApp</a>
 
@@ -814,31 +886,80 @@ document.querySelectorAll(".type-tab").forEach(function(tab){
   });
 });
 renderOptions(); renderPreview();
-var contactForm = document.getElementById("contactForm");
-var cfDate = document.getElementById("cfDate");
-cfDate.min = new Date().toISOString().split("T")[0];
-contactForm.addEventListener("submit", function(e){
-  e.preventDefault();
-  var name = document.getElementById("cfName").value.trim();
-  var phone = document.getElementById("cfPhone").value.trim();
-  var service = document.getElementById("cfService").value;
-  var date = cfDate.value;
-  var message = document.getElementById("cfMessage").value.trim();
-  var lines = [
-    "Hello Nailed by Phessah, I would like to book an appointment.",
-    "",
-    "Name: " + name,
-    "Phone / WhatsApp: " + phone,
-    "Service needed: " + service
-  ];
-  if(date){
-    var pretty = new Date(date + "T00:00:00").toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
-    lines.push("Preferred date: " + pretty);
+var contactSubmitted = false;
+function attachContactForm(form){
+  if(!form) return;
+  var dateField = form.querySelector('[name="date"]');
+  if(dateField){ dateField.min = new Date().toISOString().split("T")[0]; }
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    contactSubmitted = true;
+    var name = form.querySelector('[name="name"]').value.trim();
+    var phone = form.querySelector('[name="phone"]').value.trim();
+    var emailField = form.querySelector('[name="email"]');
+    var email = emailField ? emailField.value.trim() : "";
+    var service = form.querySelector('[name="service"]').value;
+    var date = dateField ? dateField.value : "";
+    var message = form.querySelector('[name="message"]').value.trim();
+    var lines = [
+      "Hello Nailed by Phessah, I would like to book an appointment.",
+      "",
+      "Name: " + name,
+      "Phone / WhatsApp: " + phone,
+      "Service needed: " + service
+    ];
+    if(email){ lines.splice(4, 0, "Email: " + email); }
+    if(date){
+      var pretty = new Date(date + "T00:00:00").toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+      lines.push("Preferred date: " + pretty);
+    }
+    if(message){ lines.push("Message: " + message); }
+    lines.push("", "Please confirm the price and available appointment time. Thank you.");
+    window.open(waLink(lines.join("\n")), "_blank", "noopener");
+    closePopup();
+  });
+}
+attachContactForm(document.getElementById("contactForm"));
+attachContactForm(document.getElementById("popupForm"));
+/* Contact form popup: appears once, after the visitor scrolls past
+   about two sections (hero and about/services, reaching Book Your Service). */
+var popup = document.getElementById("contactPopup");
+var popupCloseBtn = document.getElementById("popupClose");
+var popupShown = false;
+var popupTimer = null;
+function openPopup(){
+  if(popupShown || contactSubmitted) return;
+  var contactSec = document.getElementById("contact-form");
+  if(contactSec){
+    var r = contactSec.getBoundingClientRect();
+    if(r.top < window.innerHeight && r.bottom > 0) return; /* already at the form below */
   }
-  if(message){ lines.push("Message: " + message); }
-  lines.push("", "Please confirm the price and available appointment time. Thank you.");
-  window.open(waLink(lines.join("\n")), "_blank", "noopener");
-});
+  popupShown = true;
+  popup.hidden = false;
+  requestAnimationFrame(function(){ popup.classList.add("open"); });
+  document.body.classList.add("popup-open");
+  popupCloseBtn.focus({preventScroll:true});
+}
+function closePopup(){
+  if(!popup.classList.contains("open")) return;
+  popup.classList.remove("open");
+  popup.hidden = true;
+  document.body.classList.remove("popup-open");
+}
+popupCloseBtn.addEventListener("click", closePopup);
+popup.addEventListener("click", function(e){ if(e.target === popup) closePopup(); });
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") closePopup(); });
+var popupTrigger = document.getElementById("book-service");
+function checkPopupTrigger(){
+  if(popupShown || contactSubmitted || popupTimer || !popupTrigger) return;
+  if(window.scrollY < 300) return; /* never on load, only after real scrolling */
+  var r = popupTrigger.getBoundingClientRect();
+  if(r.top <= window.innerHeight * 0.85){
+    window.removeEventListener("scroll", checkPopupTrigger);
+    popupTimer = setTimeout(openPopup, 600);
+  }
+}
+window.addEventListener("scroll", checkPopupTrigger, {passive:true});
 </script>
 </body>
 </html>

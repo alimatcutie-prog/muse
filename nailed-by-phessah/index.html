@@ -575,8 +575,8 @@ body.popup-open{overflow:hidden}
             <input id="cfPhone" name="phone" type="tel" autocomplete="tel" placeholder="e.g. 0803 000 0000" required>
           </div>
           <div class="field">
-            <label for="cfEmail">Email address</label>
-            <input id="cfEmail" name="email" type="email" autocomplete="email" placeholder="e.g. you@example.com" required>
+            <label for="cfEmail">Email address <span style="color:var(--muted);font-weight:500">(optional)</span></label>
+            <input id="cfEmail" name="email" type="email" autocomplete="email" placeholder="e.g. you@example.com">
           </div>
           <div class="field">
             <label for="cfService">Service needed</label>
@@ -669,8 +669,8 @@ body.popup-open{overflow:hidden}
           <input id="pfPhone" name="phone" type="tel" autocomplete="tel" placeholder="e.g. 0803 000 0000" required>
         </div>
         <div class="field">
-          <label for="pfEmail">Email address</label>
-          <input id="pfEmail" name="email" type="email" autocomplete="email" placeholder="e.g. you@example.com" required>
+          <label for="pfEmail">Email address <span style="color:var(--muted);font-weight:500">(optional)</span></label>
+          <input id="pfEmail" name="email" type="email" autocomplete="email" placeholder="e.g. you@example.com">
         </div>
         <div class="field">
           <label for="pfService">Service needed</label>
@@ -895,7 +895,7 @@ function attachContactForm(form){
     e.preventDefault();
     var emailField = form.querySelector('[name="email"]');
     var email = emailField ? emailField.value.trim() : "";
-    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
       if(emailField){
         emailField.setCustomValidity("Please enter a valid email address.");
         emailField.reportValidity();
@@ -935,7 +935,7 @@ function attachContactForm(form){
       "Phone / WhatsApp: " + phone,
       "Service needed: " + service
     ];
-    lines.splice(4, 0, "Email: " + email);
+    if(email){ lines.splice(4, 0, "Email: " + email); }
     var pretty = new Date(date + "T00:00:00").toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
     lines.push("Preferred date: " + pretty);
     if(message){ lines.push("Message: " + message); }
